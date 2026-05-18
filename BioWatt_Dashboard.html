@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BioWatt — AI Agricultural Waste to Energy Platform</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0D1F0F; font-family:Arial,sans-serif; color:#E8F4EC; min-height:100vh; }
+
+/* Header */
+.header { display:flex; align-items:center; justify-content:space-between; padding:12px 24px; background:#1B4332; border-bottom:1px solid #2D6A4F; flex-wrap:wrap; gap:10px; }
+.logo { display:flex; align-items:center; gap:12px; }
+.logo-icon { font-size:28px; }
+.logo-title { font-size:22px; font-weight:bold; color:#95D5B2; }
+.logo-sub { font-size:11px; color:#74C69D; }
+.header-right { display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+.hstat { text-align:center; }
+.hstat-label { font-size:10px; color:#52B788; }
+.hstat-value { font-size:13px; font-weight:bold; color:#95D5B2; }
+.live-badge { display:flex; align-items:center; gap:7px; padding:6px 14px; border-radius:999px; background:rgba(212,160,23,0.15); border:1px solid #D4A017; }
+.live-dot { width:7px; height:7px; border-radius:50%; background:#D4A017; animation:pulse 1.5s infinite; }
+.live-text { font-size:11px; font-weight:bold; color:#D4A017; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.4)} }
+
+/* Alert banner */
+.banner { margin:10px 16px; border-radius:10px; padding:11px 18px; display:flex; align-items:center; justify-content:space-between; background:rgba(212,160,23,0.1); border:1px solid #D4A017; gap:10px; }
+.banner-inner { display:flex; align-items:center; gap:10px; font-size:13px; }
+.banner-label { color:#D4A017; font-weight:bold; }
+.banner-msg { color:#F0D070; }
+.banner-close { background:none; border:1px solid #2D6A4F; border-radius:6px; color:#74C69D; cursor:pointer; font-size:12px; padding:4px 12px; }
+.banner-close:hover { background:#2D6A4F; }
+
+/* Layout */
+.main { display:flex; gap:14px; padding:14px; flex-wrap:wrap; }
+.sidebar { width:268px; flex-shrink:0; display:flex; flex-direction:column; gap:12px; }
+.content { flex:1; min-width:300px; display:flex; flex-direction:column; gap:13px; }
+
+/* Section label */
+.slabel { font-size:10px; font-weight:bold; color:#52B788; letter-spacing:2px; margin-bottom:6px; }
+
+/* Farm cards */
+.farm-list { display:flex; flex-direction:column; gap:7px; }
+.farm-card { text-align:left; border-radius:10px; padding:11px 13px; cursor:pointer; transition:all 0.2s; border:1px solid #2D6A4F; background:#1B4332; width:100%; }
+.farm-card:hover { background:#205e40; }
+.farm-card.active { background:#245C3B; }
+.farm-card-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:5px; gap:6px; }
+.farm-name { font-size:11px; font-weight:bold; color:#74C69D; }
+.farm-card.active .farm-name { color:#E8F4EC; }
+.farm-metrics { display:flex; gap:10px; flex-wrap:wrap; }
+.fm { font-size:11px; color:#52B788; }
+
+/* Status badge */
+.badge { font-size:10px; font-weight:bold; padding:2px 8px; border-radius:999px; border:1px solid; white-space:nowrap; flex-shrink:0; }
+
+/* Pie box */
+.pie-box { border-radius:10px; padding:13px; background:#1B4332; border:1px solid #2D6A4F; }
+.pie-wrap { display:flex; justify-content:center; margin:7px 0 5px; }
+.pie-legend { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+.pie-item { display:flex; align-items:center; gap:5px; font-size:11px; color:#74C69D; }
+.pie-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+/* Farm header */
+.farm-header { border-radius:10px; padding:15px 18px; display:flex; align-items:center; justify-content:space-between; background:#1B4332; border:1px solid #2D6A4F; gap:10px; flex-wrap:wrap; }
+.fh-title { font-size:18px; font-weight:bold; color:#E8F4EC; }
+.fh-sub { font-size:12px; color:#74C69D; margin-top:3px; }
+.fh-right { text-align:right; }
+.fh-output { font-size:26px; font-weight:bold; margin-bottom:3px; }
+
+/* Metric cards */
+.metrics-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:11px; }
+@media(max-width:800px){ .metrics-grid{ grid-template-columns:repeat(2,1fr); } }
+.metric-card { border-radius:10px; padding:13px; background:#1B4332; border:1px solid #2D6A4F; }
+.metric-label { font-size:11px; color:#74C69D; margin-bottom:3px; }
+.metric-value { font-size:22px; font-weight:bold; line-height:1.2; }
+.metric-unit { font-size:12px; color:#74C69D; margin-left:3px; }
+.metric-sub { font-size:11px; color:#52B788; margin-top:4px; }
+
+/* Charts */
+.charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media(max-width:700px){ .charts-grid{ grid-template-columns:1fr; } }
+.chart-box { border-radius:10px; padding:13px; background:#1B4332; border:1px solid #2D6A4F; }
+.chart-title { font-size:10px; font-weight:bold; color:#74C69D; letter-spacing:1px; margin-bottom:9px; }
+canvas.linechart { width:100%!important; height:155px!important; display:block; }
+
+/* Bottom grid */
+.bottom-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media(max-width:700px){ .bottom-grid{ grid-template-columns:1fr; } }
+.map-box, .feed-box { border-radius:10px; padding:13px; background:#1B4332; border:1px solid #2D6A4F; }
+
+/* Energy flow map */
+.flow-area { position:relative; border-radius:8px; height:165px; background:#0D1F0F; border:1px solid #2D6A4F; margin-top:8px; overflow:hidden; }
+.flow-grid { position:absolute; inset:0; opacity:0.1; background-image:radial-gradient(circle at 2px 2px, #2D6A4F 1px, transparent 0); background-size:20px 20px; }
+.flow-node { position:absolute; border-radius:50%; transform:translate(-50%,-50%); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:bold; border:2px solid; transition:transform 0.2s; }
+.flow-node:hover { transform:translate(-50%,-50%) scale(1.3); }
+.flow-pulse { position:absolute; inset:0; border-radius:50%; animation:flowpulse 2s ease-out infinite; }
+@keyframes flowpulse { 0%{transform:scale(1);opacity:0.6} 100%{transform:scale(2.5);opacity:0} }
+.flow-legend { position:absolute; bottom:7px; left:8px; display:flex; gap:10px; }
+.flow-li { display:flex; align-items:center; gap:4px; font-size:9px; color:#52B788; }
+.flow-ld { width:7px; height:7px; border-radius:50%; }
+
+/* Activity feed */
+.feed-list { max-height:165px; overflow-y:auto; margin-top:7px; }
+.feed-item { display:flex; align-items:flex-start; gap:8px; padding:7px 0; border-bottom:1px solid #2D6A4F; }
+.feed-item:last-child { border-bottom:none; }
+.feed-dot { width:7px; height:7px; border-radius:50%; margin-top:4px; flex-shrink:0; }
+.feed-farm { font-size:11px; font-weight:bold; }
+.feed-time { font-size:11px; color:#52B788; font-weight:normal; }
+.feed-msg { font-size:11px; color:#74C69D; margin-top:1px; }
+
+/* Footer */
+.footer { text-align:center; padding:9px; color:#2D6A4F; font-size:10px; border-top:1px solid #1B4332; }
+::-webkit-scrollbar { width:5px; } ::-webkit-scrollbar-track { background:#0D1F0F; } ::-webkit-scrollbar-thumb { background:#2D6A4F; border-radius:3px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🌾</div>
+    <div>
+      <div class="logo-title">BioWatt</div>
+      <div class="logo-sub">AI Agricultural Waste to Clean Energy Platform</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="hstat"><div class="hstat-label">Live Time</div><div class="hstat-value" id="clock">--:--:--</div></div>
+    <div class="hstat"><div class="hstat-label">Active Farms</div><div class="hstat-value">12 / 15</div></div>
+    <div class="hstat"><div class="hstat-label">Today's Output</div><div class="hstat-value">3,840 kWh</div></div>
+    <div class="live-badge"><div class="live-dot"></div><span class="live-text">SYSTEM LIVE</span></div>
+  </div>
+</div>
+
+<div class="banner" id="banner">
+  <div class="banner-inner">
+    <span>⚡</span>
+    <div><span class="banner-label">NEW RECORD: </span><span class="banner-msg">Farm Cluster B achieved highest biogas yield today — 218 m³. AI blend optimization working at 97% efficiency.</span></div>
+  </div>
+  <button class="banner-close" onclick="document.getElementById('banner').style.display='none'">&#10005; Dismiss</button>
+</div>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div>
+      <div class="slabel">FARM CLUSTERS</div>
+      <div class="farm-list" id="farmList"></div>
+    </div>
+    <div class="pie-box">
+      <div class="slabel">WASTE TYPE BREAKDOWN</div>
+      <div class="pie-wrap"><canvas id="pieChart" width="150" height="150"></canvas></div>
+      <div class="pie-legend" id="pieLegend"></div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <div class="farm-header" id="farmHeader"></div>
+    <div class="metrics-grid" id="metricsGrid"></div>
+    <div class="charts-grid">
+      <div class="chart-box">
+        <div class="chart-title">&#9679; BIOGAS OUTPUT — 24 HOURS (m³)</div>
+        <canvas id="gasChart" class="linechart"></canvas>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">&#9679; ENERGY GENERATED — 24 HOURS (kWh)</div>
+        <canvas id="energyChart" class="linechart"></canvas>
+      </div>
+    </div>
+    <div class="bottom-grid">
+      <div class="map-box">
+        <div class="chart-title">&#127807; ENERGY FLOW MAP</div>
+        <div class="flow-area">
+          <div class="flow-grid"></div>
+          <div id="flowNodes"></div>
+          <div class="flow-legend">
+            <div class="flow-li"><div class="flow-ld" style="background:#95D5B2"></div>Farm</div>
+            <div class="flow-li"><div class="flow-ld" style="background:#D4A017"></div>Digester</div>
+            <div class="flow-li"><div class="flow-ld" style="background:#52B788"></div>Consumer</div>
+          </div>
+        </div>
+      </div>
+      <div class="feed-box">
+        <div class="chart-title">&#128204; LIVE ACTIVITY FEED</div>
+        <div class="feed-list" id="feedList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">BioWatt v1.0 &mdash; Smart Earth 2026 Hackathon &bull; Renewable Energy Solutions Track &bull; Nazarbayev University &bull; Deadline: June 1, 2026</div>
+
+<script>
+const STATUS_COLOR = { Active:"#95D5B2", Processing:"#D4A017", Offline:"#EF4444", Idle:"#74C69D" };
+const STATUS_BG    = { Active:"#0a2e14", Processing:"#2e2200", Offline:"#2e0a0a", Idle:"#0a1e14" };
+
+const farms = [
+  { id:1, name:"Cluster A – Rice Fields",    status:"Active",     waste:"Rice Husks",   kg:1240, biogas:185, kwh:520, efficiency:92, left:20, top:30 },
+  { id:2, name:"Cluster B – Corn Fields",    status:"Processing", waste:"Corn Stalks",  kg:980,  biogas:218, kwh:610, efficiency:97, left:55, top:20 },
+  { id:3, name:"Cluster C – Livestock Farm", status:"Active",     waste:"Animal Manure",kg:2100, biogas:195, kwh:548, efficiency:89, left:75, top:55 },
+  { id:4, name:"Cluster D – Mixed Crops",    status:"Idle",       waste:"Mixed",        kg:560,  biogas:98,  kwh:275, efficiency:78, left:35, top:68 },
+  { id:5, name:"Cluster E – Sugarcane",      status:"Offline",    waste:"Bagasse",      kg:0,    biogas:0,   kwh:0,   efficiency:0,  left:80, top:80 },
+];
+
+const feedItems = [
+  { time:"03:22", farm:"Cluster B", msg:"AI blend optimized — yield up 14%", color:"#95D5B2" },
+  { time:"02:55", farm:"Cluster A", msg:"1,240 kg rice husks collected", color:"#D4A017" },
+  { time:"02:10", farm:"Cluster C", msg:"Biogas pressure nominal — 195 m³", color:"#95D5B2" },
+  { time:"01:44", farm:"Cluster D", msg:"Idle — awaiting waste delivery", color:"#74C69D" },
+  { time:"01:05", farm:"Cluster E", msg:"Maintenance mode — offline", color:"#EF4444" },
+  { time:"00:30", farm:"Cluster B", msg:"Farmer reward: 48 credits issued", color:"#D4A017" },
+];
+
+const flowNodes = [
+  { label:"🌾 A", left:18, top:28, color:"#95D5B2", type:"farm" },
+  { label:"🌽 B", left:52, top:18, color:"#D4A017", type:"digester" },
+  { label:"🐄 C", left:74, top:53, color:"#95D5B2", type:"farm" },
+  { label:"⚙️",  left:48, top:50, color:"#52B788", type:"consumer", pulse:true },
+  { label:"🏠",  left:28, top:72, color:"#52B788", type:"consumer" },
+  { label:"🏫",  left:68, top:78, color:"#52B788", type:"consumer" },
+];
+
+let selectedFarm = farms[1];
+
+function genTrend(base, variance) {
+  return Array.from({length:24}, (_,i) => ({
+    label: String(i).padStart(2,'0')+':00',
+    value: Math.max(0, +(base + (Math.random()-0.5)*variance*2).toFixed(1))
+  }));
+}
+let gasData    = genTrend(selectedFarm.biogas, 30);
+let energyData = genTrend(selectedFarm.kwh, 80);
+
+function badge(status) {
+  return '<span class="badge" style="color:'+STATUS_COLOR[status]+';background:'+STATUS_BG[status]+';border-color:'+STATUS_COLOR[status]+'">'+status+'</span>';
+}
+
+function renderFarms() {
+  document.getElementById('farmList').innerHTML = farms.map(function(f) {
+    return '<button class="farm-card'+(f.id===selectedFarm.id?' active':'')+'" onclick="selectFarm('+f.id+')" style="border-color:'+(f.id===selectedFarm.id?STATUS_COLOR[f.status]:'#2D6A4F')+'">'
+      +'<div class="farm-card-top"><span class="farm-name">'+f.name+'</span>'+badge(f.status)+'</div>'
+      +'<div class="farm-metrics">'
+      +'<span class="fm">Waste: <b style="color:#95D5B2">'+f.kg+' kg</b></span>'
+      +'<span class="fm">Gas: <b style="color:#D4A017">'+f.biogas+' m³</b></span>'
+      +'</div></button>';
+  }).join('');
+}
+
+function renderHeader() {
+  var f = selectedFarm;
+  document.getElementById('farmHeader').innerHTML =
+    '<div><div class="fh-title">'+f.name+'</div>'
+    +'<div class="fh-sub">Waste Type: '+f.waste+' &bull; Updated: '+new Date().toLocaleTimeString()+'</div></div>'
+    +'<div class="fh-right"><div class="fh-output" style="color:'+STATUS_COLOR[f.status]+'">'+f.kwh+' kWh</div>'+badge(f.status)+'</div>';
+  document.getElementById('farmHeader').style.borderColor = STATUS_COLOR[f.status];
+}
+
+function renderMetrics() {
+  var f = selectedFarm;
+  var cards = [
+    { label:"Waste Collected", value:f.kg,          unit:"kg",  color:"#95D5B2", sub:f.kg>1000?"✓ High yield":"~ Moderate" },
+    { label:"Biogas Output",   value:f.biogas,       unit:"m³",  color:"#D4A017", sub:f.biogas>150?"✓ Excellent":"~ Good" },
+    { label:"Energy Output",   value:f.kwh,          unit:"kWh", color:"#52B788", sub:"~"+Math.round(f.kwh/4)+" homes/day" },
+    { label:"AI Efficiency",   value:f.efficiency+"%",unit:"",   color:f.efficiency>90?"#95D5B2":f.efficiency>70?"#D4A017":"#EF4444", sub:f.efficiency>90?"✓ Optimal":"Adjusting blend" },
+  ];
+  document.getElementById('metricsGrid').innerHTML = cards.map(function(c) {
+    return '<div class="metric-card"><div class="metric-label">'+c.label+'</div>'
+      +'<div class="metric-value" style="color:'+c.color+'">'+c.value+'<span class="metric-unit">'+c.unit+'</span></div>'
+      +'<div class="metric-sub">'+c.sub+'</div></div>';
+  }).join('');
+}
+
+function renderFlowNodes() {
+  document.getElementById('flowNodes').innerHTML = flowNodes.map(function(n) {
+    var size = n.type==='consumer'?26:22;
+    var ring = n.pulse ? '<div class="flow-pulse" style="background:'+n.color+';opacity:0.3"></div>' : '';
+    return '<div class="flow-node" title="'+n.label+'" style="left:'+n.left+'%;top:'+n.top+'%;width:'+size+'px;height:'+size+'px;background:'+n.color+'22;border-color:'+n.color+';color:'+n.color+';font-size:11px">'+ring+n.label+'</div>';
+  }).join('');
+}
+
+function renderFeed() {
+  document.getElementById('feedList').innerHTML = feedItems.map(function(f) {
+    return '<div class="feed-item">'
+      +'<div class="feed-dot" style="background:'+f.color+'"></div>'
+      +'<div><div class="feed-farm" style="color:'+f.color+'">'+f.farm+' <span class="feed-time">&bull; '+f.time+'</span></div>'
+      +'<div class="feed-msg">'+f.msg+'</div></div></div>';
+  }).join('');
+}
+
+function renderPie() {
+  var canvas = document.getElementById('pieChart');
+  var ctx = canvas.getContext('2d');
+  var data = [
+    { name:"Rice Husks",  value:35, color:"#95D5B2" },
+    { name:"Corn Stalks", value:28, color:"#D4A017" },
+    { name:"Manure",      value:25, color:"#52B788" },
+    { name:"Bagasse",     value:12, color:"#2D6A4F" },
+  ];
+  var total = data.reduce(function(s,d){return s+d.value;},0);
+  var cx=75, cy=75, r=55, ir=28;
+  ctx.clearRect(0,0,150,150);
+  var angle = -Math.PI/2;
+  data.forEach(function(d) {
+    var slice = (d.value/total)*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,angle,angle+slice);
+    ctx.closePath(); ctx.fillStyle=d.color; ctx.fill();
+    ctx.strokeStyle='#0D1F0F'; ctx.lineWidth=2; ctx.stroke();
+    angle += slice;
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,ir,0,Math.PI*2);
+  ctx.fillStyle='#1B4332'; ctx.fill();
+  ctx.fillStyle='#95D5B2'; ctx.font='bold 13px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('Waste', cx, cy-6);
+  ctx.font='9px Arial'; ctx.fillStyle='#52B788';
+  ctx.fillText('Mix', cx, cy+8);
+  document.getElementById('pieLegend').innerHTML = data.map(function(d) {
+    return '<div class="pie-item"><div class="pie-dot" style="background:'+d.color+'"></div><span>'+d.name+': <b style="color:#E8F4EC">'+d.value+'%</b></span></div>';
+  }).join('');
+}
+
+function drawChart(id, data, lineColor, fillColor, showLimit, limitVal, limitLabel) {
+  var canvas = document.getElementById(id);
+  var W = canvas.parentElement.clientWidth || 400, H = 155;
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext('2d');
+  var pad = { top:12, right:12, bottom:27, left:42 };
+  var cw = W-pad.left-pad.right, ch = H-pad.top-pad.bottom;
+  ctx.clearRect(0,0,W,H);
+  var vals = data.map(function(d){return d.value;});
+  var minV = Math.max(0,Math.min.apply(null,vals)-5), maxV = Math.max.apply(null,vals)+5;
+  var range = maxV-minV||1;
+  var xP = function(i){return pad.left+(i/(data.length-1))*cw;};
+  var yP = function(v){return pad.top+ch-((v-minV)/range)*ch;};
+
+  for (var i=0;i<=4;i++) {
+    var y=pad.top+(i/4)*ch, val=(maxV-(i/4)*range).toFixed(0);
+    ctx.strokeStyle='#2D6A4F'; ctx.lineWidth=0.5;
+    ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(pad.left+cw,y); ctx.stroke();
+    ctx.fillStyle='#52B788'; ctx.font='9px Arial'; ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.fillText(val,pad.left-4,y);
+  }
+  ctx.fillStyle='#52B788'; ctx.font='9px Arial'; ctx.textAlign='center'; ctx.textBaseline='top';
+  [0,6,12,18,23].forEach(function(i){ ctx.fillText(data[i].label,xP(i),H-pad.bottom+5); });
+
+  if (showLimit) {
+    var ly = yP(limitVal);
+    if (ly>pad.top && ly<pad.top+ch) {
+      ctx.strokeStyle='#D4A01788'; ctx.lineWidth=1; ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(pad.left,ly); ctx.lineTo(pad.left+cw,ly); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='#D4A017'; ctx.font='8px Arial'; ctx.textAlign='left'; ctx.textBaseline='bottom';
+      ctx.fillText(limitLabel,pad.left+4,ly-2);
+    }
+  }
+  if (fillColor) {
+    var grad=ctx.createLinearGradient(0,pad.top,0,pad.top+ch);
+    grad.addColorStop(0,fillColor+'44'); grad.addColorStop(1,fillColor+'00');
+    ctx.beginPath(); ctx.moveTo(xP(0),yP(vals[0]));
+    vals.forEach(function(v,i){ ctx.lineTo(xP(i),yP(v)); });
+    ctx.lineTo(xP(vals.length-1),pad.top+ch); ctx.lineTo(xP(0),pad.top+ch);
+    ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+  }
+  ctx.beginPath(); ctx.moveTo(xP(0),yP(vals[0]));
+  vals.forEach(function(v,i){ ctx.lineTo(xP(i),yP(v)); });
+  ctx.strokeStyle=lineColor; ctx.lineWidth=2; ctx.lineJoin='round'; ctx.setLineDash([]); ctx.stroke();
+  var last=vals.length-1;
+  ctx.beginPath(); ctx.arc(xP(last),yP(vals[last]),4,0,Math.PI*2);
+  ctx.fillStyle=lineColor; ctx.fill();
+}
+
+function renderCharts() {
+  drawChart('gasChart',    gasData,    '#D4A017', '#D4A017', true, 150, 'Min viable (150 m³)');
+  drawChart('energyChart', energyData, '#95D5B2', '#95D5B2', false);
+}
+
+function selectFarm(id) {
+  selectedFarm = farms.find(function(f){return f.id===id;});
+  gasData    = genTrend(selectedFarm.biogas, 30);
+  energyData = genTrend(selectedFarm.kwh, 80);
+  renderAll();
+}
+
+function renderAll() {
+  renderFarms(); renderHeader(); renderMetrics();
+  renderFlowNodes(); renderFeed(); renderPie(); renderCharts();
+}
+
+setInterval(function(){ document.getElementById('clock').textContent=new Date().toLocaleTimeString(); },1000);
+window.addEventListener('resize', renderCharts);
+renderAll();
+</script>
+</body>
+</html>
